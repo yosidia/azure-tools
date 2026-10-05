@@ -59,6 +59,25 @@ foundry_network_acls_default_action = "Deny" # use "Allow" only while iterating;
 enable_collection_level_roles       = false
 foundry_v2                          = true
 
+# Content Understanding (model deployments, default model mapping,
+# Studio project container/CORS and RBAC). Set enable_content_understanding
+# = false to skip. The defaults step runs from the Terraform runner and needs
+# network access to the Foundry private endpoint; set
+# content_understanding_configure_defaults = false to run it by hand later
+# (see the content_understanding_standalone_defaults_commands output).
+enable_content_understanding             = true
+content_understanding_configure_defaults = true
+content_understanding_container_name     = "content-understanding"
+# Entra object IDs of users/groups who will create projects in CU Studio.
+content_understanding_user_principal_ids = [] # e.g. ["<entra-object-id>"]
+# Override model/capacity per role if needed (defaults: gpt-4.1, gpt-4.1-mini,
+# text-embedding-3-large, GlobalStandard, capacity 100).
+# content_understanding_completion_model = {
+#   name     = "gpt-4.1"
+#   version  = "2025-04-14"
+#   capacity = 50
+# }
+
 # Firewall / NSG rules for private log streaming (agent -> Azure Monitor PE)
 manage_agent_log_nsg_rules           = true
 agent_subnet_nsg_name                = "<your-vnet>-agent-subnet-nsg"

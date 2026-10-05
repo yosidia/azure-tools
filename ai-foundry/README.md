@@ -9,8 +9,8 @@ This solution area is organized into three parts:
 
 | Directory | What it is |
 |---|---|
-| [`terraform/`](terraform/) | Landing-zone Terraform: resource group, private AI Foundry account + project, private AI Search, private Cosmos DB, private Storage, and monitoring — all behind private endpoints, with AAD-only auth and RBAC wired automatically. |
-| [`scripts/`](scripts/) | PowerShell operational scripts for tasks Terraform doesn't (and shouldn't) manage: RBAC troubleshooting, capability-host lifecycle, connection wiring, and index cleanup. |
+| [`terraform/`](terraform/) | Landing-zone Terraform: resource group, private AI Foundry account + project, private AI Search, private Cosmos DB, private Storage, monitoring, and optional Content Understanding setup — all behind private endpoints, with AAD-only auth and RBAC wired automatically. |
+| [`scripts/`](scripts/) | PowerShell (and one POSIX `sh`) operational scripts for tasks Terraform doesn't (and shouldn't) manage: RBAC troubleshooting, capability-host lifecycle, connection wiring, index cleanup, and Content Understanding defaults/Studio projects. |
 | [`kql/`](kql/) | KQL queries for Azure Monitor / Log Analytics / Application Insights: diagnosing file-search failures and alerting on agent token usage, quality, and failure rate. |
 
 ## Why "private"?

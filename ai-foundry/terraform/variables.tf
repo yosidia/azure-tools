@@ -222,6 +222,81 @@ variable "foundry_v2" {
 }
 
 ############################################################
+# Content Understanding
+############################################################
+variable "enable_content_understanding" {
+  description = "Deploy the Content Understanding baseline: model deployments, resource default model mapping, Studio project container/CORS and RBAC."
+  type        = bool
+  default     = true
+}
+
+variable "content_understanding_completion_model" {
+  description = "Chat completion model mapped to 'prebuilt-analyzer-completion'. deployment_name defaults to the model name."
+  type = object({
+    name            = optional(string, "gpt-4.1")
+    version         = optional(string, "2025-04-14")
+    deployment_name = optional(string)
+    sku_name        = optional(string, "GlobalStandard")
+    capacity        = optional(number, 100)
+  })
+  default = {}
+}
+
+variable "content_understanding_completion_mini_model" {
+  description = "Chat completion model mapped to 'prebuilt-analyzer-completion-mini'. deployment_name defaults to the model name."
+  type = object({
+    name            = optional(string, "gpt-4.1-mini")
+    version         = optional(string, "2025-04-14")
+    deployment_name = optional(string)
+    sku_name        = optional(string, "GlobalStandard")
+    capacity        = optional(number, 100)
+  })
+  default = {}
+}
+
+variable "content_understanding_embedding_model" {
+  description = "Embeddings model mapped to 'prebuilt-analyzer-embedding'. deployment_name defaults to the model name."
+  type = object({
+    name            = optional(string, "text-embedding-3-large")
+    version         = optional(string, "1")
+    deployment_name = optional(string)
+    sku_name        = optional(string, "GlobalStandard")
+    capacity        = optional(number, 100)
+  })
+  default = {}
+}
+
+variable "content_understanding_container_name" {
+  description = "Blob container (in the stack storage account) used by Content Understanding Studio projects."
+  type        = string
+  default     = "content-understanding"
+}
+
+variable "content_understanding_user_principal_ids" {
+  description = "Entra object IDs (users/groups) that build Content Understanding projects. Granted 'Cognitive Services User' on the Foundry account and 'Storage Blob Data Contributor' on the storage account."
+  type        = list(string)
+  default     = []
+}
+
+variable "content_understanding_configure_defaults" {
+  description = "Set the Content Understanding resource default model mapping from the Terraform runner (sh + curl on TFE/Linux agents, Azure CLI on Windows). Requires network access to the Foundry private endpoint."
+  type        = bool
+  default     = true
+}
+
+variable "content_understanding_defaults_auth_mode" {
+  description = "Auth used by the defaults script: auto (same identity as the azurerm provider), oidc, client_secret, msi or azure_cli."
+  type        = string
+  default     = "auto"
+}
+
+variable "content_understanding_oidc_token_file_path" {
+  description = "Explicit federated token file for the defaults script. Only needed with TFE multi-configuration dynamic credentials."
+  type        = string
+  default     = null
+}
+
+############################################################
 # Firewall / NSG rules for private log streaming
 ############################################################
 variable "manage_agent_log_nsg_rules" {

@@ -50,6 +50,10 @@ Resource Group
  ├─ Foundry default project
  │   ├─ connections: Storage, Cosmos DB (threads), AI Search (vectors), App Insights
  │   └─ capability host (Agents) wiring the three connections above
+ ├─ Content Understanding (optional, enable_content_understanding)
+ │   ├─ model deployments: completion, completion-mini, embedding
+ │   ├─ resource-level default model mapping (data-plane PATCH)
+ │   └─ Studio project blob container + CORS + RBAC
  └─ Additional model deployments (optional, var.model_deployments, 0..N)
 ```
 
@@ -70,7 +74,7 @@ every other module.
 | [`outputs.tf`](outputs.tf) | Root-level outputs (endpoints, resource IDs) for wiring into other stacks or CI/CD. |
 | [`providers.tf`](providers.tf) | Required provider versions: `azurerm >= 4.0`, `azapi >= 2.0` (used for the Foundry account/project/capability-host resources — these preview-surface APIs aren't in `azurerm` yet), `time >= 0.11`, `random >= 3.6`. |
 | [`terraform.tfvars.example`](terraform.tfvars.example) | Example variable values with placeholders — copy to `terraform.tfvars` (git-ignored) and fill in your own subscription/network values. |
-| [`modules/`](modules/) | The 8 child modules — see [`modules/README.md`](modules/README.md). |
+| [`modules/`](modules/) | The 9 child modules — see [`modules/README.md`](modules/README.md). |
 | [`images/`](images/) | Reference architecture diagram used above. |
 
 ## Deploying additional models
@@ -95,6 +99,35 @@ model_deployments = {
 
 Deployment IDs are exposed via the `model_deployment_ids` output (a map keyed
 by deployment name).
+
+## Content Understanding
+
+With `enable_content_understanding = true` (the default), the
+[`modules/contentUnderstanding`](modules/contentUnderstanding/) module makes
+the Foundry account ready for
+[Azure Content Understanding](https://learn.microsoft.com/azure/ai-services/content-understanding/)
+and Content Understanding Studio:
+
+- Deploys the three models Content Understanding needs (defaults `gpt-4.1`,
+  `gpt-4.1-mini`, `text-embedding-3-large`; override with
+  `content_understanding_*_model`), sequentially to avoid 409 conflicts.
+- Sets the resource-level default model mapping
+  (`PATCH {endpoint}/contentunderstanding/defaults`) via a `local-exec`
+  script, using the same identity as the `azurerm` provider. Linux runners
+  (including Terraform Enterprise / HCP Terraform agents) use
+  `Set-ContentUnderstandingDefaults.sh` (POSIX `sh` + `curl` only); Windows
+  uses `Set-ContentUnderstandingDefaults.ps1` with the Azure CLI session.
+- Creates a private blob container for Studio projects, configures blob CORS
+  for the Studio/Foundry portals, and grants RBAC to the Foundry identity and
+  to `content_understanding_user_principal_ids`.
+
+Because the account is private, the defaults call needs **network
+line-of-sight to the Foundry private endpoint** from the Terraform runner.
+If the runner can't reach it, set `content_understanding_configure_defaults =
+false` and run the command from the `content_understanding_standalone_defaults_commands`
+output on a jump box. Use
+[`../scripts/New-ContentUnderstandingProject.ps1`](../scripts/New-ContentUnderstandingProject.ps1)
+to create Studio projects afterwards.
 
 ## Usage
 

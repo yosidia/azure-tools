@@ -9,8 +9,8 @@ output "foundry_name" {
 }
 
 output "principal_id" {
-  description = "Map of system-assigned managed identity principal IDs, keyed by foundry instance. Use for downstream RBAC role assignments."
-  value       = { for k, r in azapi_resource.ai_foundry : k => try(r.identity[0].principal_id, null) }
+  description = "Principal ID of the account's system-assigned managed identity. Use for downstream RBAC role assignments."
+  value       = azapi_resource.ai_foundry.identity[0].principal_id
 }
 
 output "custom_subdomain" {

@@ -254,6 +254,38 @@ module "foundry_project_default" {
 }
 
 ############################################################
+# Content Understanding: model deployments, resource-level
+# default model mapping, Studio project storage and RBAC
+############################################################
+module "content_understanding" {
+  source = "./modules/contentUnderstanding"
+  count  = var.enable_content_understanding ? 1 : 0
+
+  foundry_id               = module.ai_services.foundry_id
+  foundry_custom_subdomain = module.ai_services.custom_subdomain
+  foundry_principal_id     = module.ai_services.principal_id
+  storage_account_id       = module.storage_account.storage_account_id
+
+  completion_model      = var.content_understanding_completion_model
+  completion_mini_model = var.content_understanding_completion_mini_model
+  embedding_model       = var.content_understanding_embedding_model
+
+  studio_container_name = var.content_understanding_container_name
+  user_principal_ids    = var.content_understanding_user_principal_ids
+  configure_defaults    = var.content_understanding_configure_defaults
+  defaults_auth_mode    = var.content_understanding_defaults_auth_mode
+  oidc_token_file_path  = var.content_understanding_oidc_token_file_path
+
+  # Serialize after the project/capability host to avoid concurrent
+  # operations on the account.
+  depends_on = [
+    module.ai_services,
+    module.storage_account,
+    module.foundry_project_default,
+  ]
+}
+
+############################################################
 # Additional AI Foundry model deployments
 #
 # The default model deployment (if any) is handled inside the
@@ -274,5 +306,6 @@ module "foundry_model_deployments" {
   sku_name        = try(each.value.sku_name, "GlobalStandard")
   capacity        = try(each.value.capacity, 1)
 
-  depends_on = [module.ai_services]
+  # Deployments on the same account must not run concurrently (409 Conflict).
+  depends_on = [module.ai_services, module.content_understanding]
 }

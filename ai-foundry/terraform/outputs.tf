@@ -52,3 +52,23 @@ output "model_deployment_ids" {
   description = "Map of additional model deployment names to their resource IDs (from var.model_deployments)."
   value       = { for k, m in module.foundry_model_deployments : k => m.deployment_id }
 }
+
+output "content_understanding_endpoint" {
+  description = "Content Understanding data-plane endpoint, or null when disabled."
+  value       = var.enable_content_understanding ? module.content_understanding[0].endpoint : null
+}
+
+output "content_understanding_model_deployments" {
+  description = "Content Understanding default model mapping (model name / alias -> deployment), or null when disabled."
+  value       = var.enable_content_understanding ? module.content_understanding[0].model_deployments : null
+}
+
+output "content_understanding_container_name" {
+  description = "Blob container for Content Understanding Studio projects, or null when disabled."
+  value       = var.enable_content_understanding ? module.content_understanding[0].studio_container_name : null
+}
+
+output "content_understanding_standalone_defaults_commands" {
+  description = "Commands to set the Content Understanding defaults by hand from a machine with private access (use with content_understanding_configure_defaults = false)."
+  value       = var.enable_content_understanding ? module.content_understanding[0].standalone_defaults_commands : null
+}
