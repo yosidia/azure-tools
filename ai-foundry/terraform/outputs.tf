@@ -53,6 +53,16 @@ output "model_deployment_ids" {
   value       = { for k, m in module.foundry_model_deployments : k => m.deployment_id }
 }
 
+output "model_guardrails_id" {
+  description = "Foundry guardrail resource ID (use for agents), or null when disabled."
+  value       = var.enable_model_guardrails ? module.model_guardrails[0].id : null
+}
+
+output "model_guardrails_name" {
+  description = "Foundry guardrail name (use as raiPolicyName on model deployments), or null when disabled."
+  value       = var.enable_model_guardrails ? module.model_guardrails[0].name : null
+}
+
 output "content_understanding_endpoint" {
   description = "Content Understanding data-plane endpoint, or null when disabled."
   value       = var.enable_content_understanding ? module.content_understanding[0].endpoint : null

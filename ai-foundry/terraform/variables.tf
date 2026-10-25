@@ -222,6 +222,50 @@ variable "foundry_v2" {
 }
 
 ############################################################
+# Foundry guardrails
+############################################################
+variable "enable_model_guardrails" {
+  description = "Create a Foundry guardrail on the account and assign it to the Content Understanding completion models and to every entry in model_deployments. Embeddings are unchanged."
+  type        = bool
+  default     = true
+}
+
+variable "model_guardrails_name" {
+  description = "Name of the Foundry guardrail (RAI policy). Null uses the module default 'model-guardrails'."
+  type        = string
+  default     = null
+}
+
+variable "model_guardrails_mode" {
+  description = "Guardrail streaming mode: Default, Blocking or Asynchronous_filter. Null uses the module default (Default)."
+  type        = string
+  default     = null
+}
+
+variable "model_guardrails_controls" {
+  description = "Guardrail controls (risk or filter_name, intervention_points, action, severity_threshold, enabled). See modules/guardrails/variables.tf. Null uses the Microsoft.DefaultV2-equivalent model controls."
+  type = list(object({
+    risk                = optional(string)
+    filter_name         = optional(string)
+    intervention_points = list(string)
+    action              = optional(string, "block")
+    severity_threshold  = optional(string)
+    enabled             = optional(bool, true)
+  }))
+  default = null
+}
+
+variable "model_guardrails_custom_blocklists" {
+  description = "Existing custom blocklists on the Foundry account to add to the guardrail."
+  type = list(object({
+    name                = string
+    intervention_points = list(string)
+    action              = optional(string, "block")
+  }))
+  default = []
+}
+
+############################################################
 # Content Understanding
 ############################################################
 variable "enable_content_understanding" {

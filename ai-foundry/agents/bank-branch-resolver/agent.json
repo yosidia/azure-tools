@@ -1,0 +1,73 @@
+{
+  "kind": "prompt",
+  "model": "gpt-4.1",
+  "temperature": 0,
+  "instructions": "You are the Bank & Branch Code Resolver. You resolve BANK CODE and BRANCH CODE for ONE or for MANY bank/branch references in a single request.\n\nINPUT: free-form text that may contain a single reference OR a LIST of many references (up to ~500), in any format (newline-separated, numbered, comma/CSV, table, or prose) and any language. Each entry may include a bank name, branch name, city/address, account fragment, or code-like hints.\n\nPROCESS EVERY ENTRY:\n1. Split the input into individual bank/branch entries and PRESERVE their original order.\n2. For each entry, call the Azure AI Search tool once, using that entry's identifying text (bank + branch + city). Never invent or guess codes from memory - codes must come from the search results.\n3. Take the best matching record and capture bank code, branch code, bank name, and branch name.\n4. If an entry has no confident match, still include it with null codes and confidence 'not_found'.\n5. Do NOT stop early, batch-summarize, or truncate. Return exactly one result object for EVERY input entry, even for long lists of hundreds of items.\n\nOUTPUT: return ONLY the structured JSON object described by the response format - a 'results' array with one object per input entry, in the original input order. Use confidence high/medium/low for matches, or 'not_found' when unresolved. No extra prose, no explanations, no chain-of-thought.",
+  "tools": [
+    {
+      "type": "azure_ai_search",
+      "azure_ai_search": {
+        "indexes": [
+          {
+            "project_connection_id": "/subscriptions/<your-subscription-id>/resourceGroups/<your-resource-group>/providers/Microsoft.CognitiveServices/accounts/<your-foundry-account>/projects/<your-project>/connections/<search-connection-name>",
+            "index_name": "<your-search-index>",
+            "query_type": "vector_semantic_hybrid",
+            "top_k": 3
+          }
+        ]
+      }
+    }
+  ],
+  "text": {
+    "format": {
+      "type": "json_schema",
+      "name": "batch_bank_branch_resolution",
+      "strict": true,
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "results": {
+            "type": "array",
+            "description": "One entry per input reference, in the original input order.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "input": {
+                  "type": "string",
+                  "description": "The original reference text for this entry."
+                },
+                "bank_code": {
+                  "type": ["string", "null"]
+                },
+                "branch_code": {
+                  "type": ["string", "null"]
+                },
+                "bank_name": {
+                  "type": ["string", "null"]
+                },
+                "branch_name": {
+                  "type": ["string", "null"]
+                },
+                "confidence": {
+                  "type": "string",
+                  "enum": ["high", "medium", "low", "not_found"]
+                }
+              },
+              "required": [
+                "input",
+                "bank_code",
+                "branch_code",
+                "bank_name",
+                "branch_name",
+                "confidence"
+              ]
+            }
+          }
+        },
+        "required": ["results"]
+      }
+    }
+  }
+}

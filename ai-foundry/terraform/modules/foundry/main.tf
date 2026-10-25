@@ -104,6 +104,7 @@ resource "azurerm_cognitive_deployment" "aifoundry_model_deployment" {
 
   name                 = var.model_deployment_name
   cognitive_account_id = azapi_resource.ai_foundry.id
+  rai_policy_name      = var.rai_policy_name
 
   sku {
     name     = var.model_sku_name

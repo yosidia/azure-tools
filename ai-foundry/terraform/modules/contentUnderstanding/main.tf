@@ -68,13 +68,13 @@ resource "azapi_resource" "completion" {
       name     = var.completion_model.sku_name
       capacity = var.completion_model.capacity
     }
-    properties = {
+    properties = merge({
       model = {
         format  = "OpenAI"
         name    = var.completion_model.name
         version = var.completion_model.version
       }
-    }
+    }, var.rai_policy_name == null ? {} : { raiPolicyName = var.rai_policy_name })
   }
 }
 
@@ -90,13 +90,13 @@ resource "azapi_resource" "completion_mini" {
       name     = var.completion_mini_model.sku_name
       capacity = var.completion_mini_model.capacity
     }
-    properties = {
+    properties = merge({
       model = {
         format  = "OpenAI"
         name    = var.completion_mini_model.name
         version = var.completion_mini_model.version
       }
-    }
+    }, var.rai_policy_name == null ? {} : { raiPolicyName = var.rai_policy_name })
   }
 
   depends_on = [azapi_resource.completion]

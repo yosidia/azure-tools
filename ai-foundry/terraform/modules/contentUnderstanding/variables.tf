@@ -29,6 +29,12 @@ variable "storage_account_id" {
 # embeddings model. See:
 # https://learn.microsoft.com/azure/ai-services/content-understanding/service-limits#supported-generative-models
 ############################################################
+variable "rai_policy_name" {
+  description = "Optional account-level RAI policy name for both completion deployments. Embeddings are not assigned a policy."
+  type        = string
+  default     = null
+}
+
 variable "completion_model" {
   description = "Chat completion model mapped to the 'prebuilt-analyzer-completion' alias. deployment_name defaults to the model name."
   type = object({

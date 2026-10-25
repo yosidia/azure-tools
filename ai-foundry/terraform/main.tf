@@ -123,6 +123,24 @@ module "ai_services" {
 }
 
 ############################################################
+# Foundry guardrails: named collection of controls (risk +
+# intervention points + action) on the Foundry account.
+# Model deployments are assigned to it via raiPolicyName.
+############################################################
+module "model_guardrails" {
+  source = "./modules/guardrails"
+  count  = var.enable_model_guardrails ? 1 : 0
+
+  foundry_id        = module.ai_services.foundry_id
+  name              = var.model_guardrails_name
+  mode              = var.model_guardrails_mode
+  controls          = var.model_guardrails_controls
+  custom_blocklists = var.model_guardrails_custom_blocklists
+
+  depends_on = [module.ai_services]
+}
+
+############################################################
 # Azure AI Search (private)
 ############################################################
 module "ai_search_service_ai" {
@@ -269,6 +287,7 @@ module "content_understanding" {
   completion_model      = var.content_understanding_completion_model
   completion_mini_model = var.content_understanding_completion_mini_model
   embedding_model       = var.content_understanding_embedding_model
+  rai_policy_name       = var.enable_model_guardrails ? module.model_guardrails[0].name : null
 
   studio_container_name = var.content_understanding_container_name
   user_principal_ids    = var.content_understanding_user_principal_ids
@@ -305,6 +324,7 @@ module "foundry_model_deployments" {
   model_version   = each.value.model_version
   sku_name        = try(each.value.sku_name, "GlobalStandard")
   capacity        = try(each.value.capacity, 1)
+  rai_policy_name = var.enable_model_guardrails ? module.model_guardrails[0].name : null
 
   # Deployments on the same account must not run concurrently (409 Conflict).
   depends_on = [module.ai_services, module.content_understanding]

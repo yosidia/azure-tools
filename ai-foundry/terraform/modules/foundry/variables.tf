@@ -114,6 +114,12 @@ variable "enable_default_model_deployment" {
   default     = true
 }
 
+variable "rai_policy_name" {
+  description = "Optional existing RAI policy name for the default model deployment. The policy must belong to this account."
+  type        = string
+  default     = null
+}
+
 variable "model_deployment_name" {
   description = "Model deployment name in Azure AI Foundry account."
   type        = string

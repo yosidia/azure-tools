@@ -1,3 +1,9 @@
+variable "rai_policy_name" {
+  description = "Optional RAI policy name from the same Foundry account. Null preserves the service default policy."
+  type        = string
+  default     = null
+}
+
 variable "deployment_name" {
   description = "Name of the AI Foundry model deployment"
   type        = string

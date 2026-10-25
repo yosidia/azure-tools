@@ -44,6 +44,8 @@ Resource Group
  ├─ Monitoring (Log Analytics + App Insights, behind one AMPLS)
  ├─ Storage Account (private: blob [+ optional dfs/table])
  ├─ AI Foundry account (private, network-injected agent subnet)
+ ├─ Foundry guardrail (optional, enable_model_guardrails) — assigned to the
+ │   Content Understanding completion models and to var.model_deployments
  ├─ Azure AI Search (private)
  ├─ Cosmos DB (private; diagnostics -> Monitoring)
  ├─ NSG rules (agent subnet -> Azure Monitor PE, agent subnet -> DNS)
@@ -72,9 +74,9 @@ every other module.
 | [`locals.tf`](locals.tf) | Derived/computed names (resource group, account, storage, Cosmos, AI Search) built from `project_name` + a random suffix, so you don't have to hand-pick every resource name. |
 | [`variables.tf`](variables.tf) | All input variables, with descriptions and validations. |
 | [`outputs.tf`](outputs.tf) | Root-level outputs (endpoints, resource IDs) for wiring into other stacks or CI/CD. |
-| [`providers.tf`](providers.tf) | Required provider versions: `azurerm >= 4.0`, `azapi >= 2.0` (used for the Foundry account/project/capability-host resources — these preview-surface APIs aren't in `azurerm` yet), `time >= 0.11`, `random >= 3.6`. |
+| [`providers.tf`](providers.tf) | Required provider versions: `azurerm >= 4.0`, `azapi >= 2.13` (used for the Foundry account/project/capability-host and guardrail resources — these preview-surface APIs aren't in `azurerm` yet), `time >= 0.11`, `random >= 3.6`. |
 | [`terraform.tfvars.example`](terraform.tfvars.example) | Example variable values with placeholders — copy to `terraform.tfvars` (git-ignored) and fill in your own subscription/network values. |
-| [`modules/`](modules/) | The 9 child modules — see [`modules/README.md`](modules/README.md). |
+| [`modules/`](modules/) | The 10 child modules — see [`modules/README.md`](modules/README.md). |
 | [`images/`](images/) | Reference architecture diagram used above. |
 
 ## Deploying additional models
@@ -99,6 +101,30 @@ model_deployments = {
 
 Deployment IDs are exposed via the `model_deployment_ids` output (a map keyed
 by deployment name).
+
+## Guardrails
+
+With `enable_model_guardrails = true` (the default), the
+[`modules/guardrails`](modules/guardrails/) module creates a
+[Foundry guardrail](https://learn.microsoft.com/azure/foundry/guardrails/guardrails-overview)
+(account-level RAI policy, default name `model-guardrails`) and the root module
+assigns it (`raiPolicyName`) to the Content Understanding completion deployments
+and to every entry in `model_deployments`. Embedding deployments are not assigned.
+With no overrides the controls match the built-in `Microsoft.DefaultV2` policy for
+models; customize them with `model_guardrails_controls`, add existing custom
+blocklists with `model_guardrails_custom_blocklists`, or set
+`enable_model_guardrails = false` to keep the service default policy. See
+[`modules/guardrails/README.md`](modules/guardrails/README.md) for all controls and
+the commented example in [`terraform.tfvars.example`](terraform.tfvars.example).
+
+Outputs: `model_guardrails_name` (use as `raiPolicyName` on deployments) and
+`model_guardrails_id` (use the full ID when assigning the guardrail to an agent).
+Guardrails that already exist in the portal can be adopted with
+[`../scripts/Export-FoundryGuardrails.ps1`](../scripts/Export-FoundryGuardrails.ps1).
+
+> **Upgrading an existing stack:** with the default `enable_model_guardrails = true`
+> the next apply creates the guardrail and updates the existing completion
+> deployments in place to reference it. Set it to `false` to keep current behavior.
 
 ## Content Understanding
 

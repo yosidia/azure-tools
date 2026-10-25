@@ -23,6 +23,7 @@ parameter docs.
 | [`Set-ContentUnderstandingDefaults.ps1`](Set-ContentUnderstandingDefaults.ps1) | Sets the Content Understanding resource-level default model deployments (`PATCH {endpoint}/contentunderstanding/defaults`) using the Azure CLI session. Pre-checks that every mapped deployment exists. Used by the `contentUnderstanding` Terraform module on Windows runners, or standalone from a jump box. |
 | [`Set-ContentUnderstandingDefaults.sh`](Set-ContentUnderstandingDefaults.sh) | POSIX `sh` + `curl` equivalent of the above (no Azure CLI or `jq` required), so it runs on stock Terraform Enterprise / HCP Terraform agents. Authenticates like the `azurerm` provider: OIDC, client secret, managed identity, or Azure CLI. Run with `--help` for options. |
 | [`New-ContentUnderstandingProject.ps1`](New-ContentUnderstandingProject.ps1) | Creates a Content Understanding Studio project the same way the Studio "Create a new project" dialog does (Extract or Classify workflow): verifies the account identity, grants it blob access, creates the container, validates the default completion model, and creates the project. Uses the Studio `labelingProjects` API, which is not part of the documented public REST reference and may change. |
+| [`Export-FoundryGuardrails.ps1`](Export-FoundryGuardrails.ps1) | Exports the custom guardrails (RAI policies) of a Foundry account to a `.tf` file containing an `import` block and a [`guardrails`](../terraform/modules/guardrails/) module call per guardrail, so guardrails created in the portal can be adopted into Terraform. Skips built-in `Microsoft.*` guardrails and stops if a guardrail uses settings the module doesn't manage, so nothing is silently dropped. Read-only against Azure; run from the Terraform root. |
 
 ## Typical flow
 
@@ -49,6 +50,15 @@ has deployed the models), from a host with private access:
 
 ./New-ContentUnderstandingProject.ps1 -SubscriptionId ... -ResourceGroupName ... -AccountName ... `
     -StorageAccountName ... -ProjectName invoices -WorkflowKind Extract
+```
+
+To bring guardrails created in the Foundry portal under Terraform, run from
+`ai-foundry/terraform`, then review with `terraform plan` (it should report the
+guardrails as "to import"):
+
+```powershell
+../scripts/Export-FoundryGuardrails.ps1 -SubscriptionId ... -ResourceGroup ... -AccountName ... `
+    -FoundryIdExpression module.ai_services.foundry_id
 ```
 
 ## Requirements

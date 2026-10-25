@@ -59,6 +59,30 @@ foundry_network_acls_default_action = "Deny" # use "Allow" only while iterating;
 enable_collection_level_roles       = false
 foundry_v2                          = true
 
+# Foundry guardrails: a named guardrail (account-level RAI policy) assigned
+# to the Content Understanding completion models and to every entry in
+# model_deployments. Defaults match Microsoft.DefaultV2 for models; set
+# enable_model_guardrails = false to keep the service default policy.
+# See modules/guardrails/README.md for all control options.
+enable_model_guardrails = true
+# model_guardrails_name = "model-guardrails"
+# model_guardrails_mode = "Default" # or "Blocking" / "Asynchronous_filter"
+# model_guardrails_controls = [
+#   { risk = "hate", intervention_points = ["user_input", "output"], severity_threshold = "Low" },
+#   { risk = "sexual", intervention_points = ["user_input", "output"] },
+#   { risk = "self_harm", intervention_points = ["user_input", "output"] },
+#   { risk = "violence", intervention_points = ["user_input", "output"] },
+#   { risk = "user_prompt_attacks", intervention_points = ["user_input"] },
+#   { risk = "indirect_attacks", intervention_points = ["user_input"] },
+#   { risk = "protected_material_text", intervention_points = ["output"] },
+#   { risk = "protected_material_code", intervention_points = ["output"], action = "annotate" },
+#   { filter_name = "Phone Number Protection", intervention_points = ["user_input", "output"] },
+# ]
+# Existing custom blocklists on the Foundry account to add to the guardrail.
+# model_guardrails_custom_blocklists = [
+#   { name = "my-blocklist", intervention_points = ["user_input", "output"] },
+# ]
+
 # Content Understanding (model deployments, default model mapping,
 # Studio project container/CORS and RBAC). Set enable_content_understanding
 # = false to skip. The defaults step runs from the Terraform runner and needs

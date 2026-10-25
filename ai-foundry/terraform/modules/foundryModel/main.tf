@@ -28,12 +28,12 @@ resource "azapi_resource" "aifoundry_deployment_gpt" {
       name     = var.sku_name
       capacity = var.capacity
     }
-    properties = {
+    properties = merge({
       model = {
         format  = "OpenAI"
         name    = var.model_name
         version = var.model_version
       }
-    }
+    }, var.rai_policy_name == null ? {} : { raiPolicyName = var.rai_policy_name })
   }
 }
