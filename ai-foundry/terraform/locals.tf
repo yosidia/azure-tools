@@ -58,7 +58,7 @@ locals {
   foundry_project_name = coalesce(var.foundry_project_name, lower("${local.environment}-${local.location_short}-${local.project_name}-${local.domain_correctors}-aip"))
 
   # Monitoring resource names
-  log_analytics_workspace_name = lower("${local.base_name}-law")
-  app_insights_name            = lower("${local.base_name}-appi")
-  ampls_name                   = lower("${local.base_name}-ampls")
+  log_analytics_workspace_name = coalesce(var.log_analytics_workspace_name_override, lower("${local.base_name}-law"))
+  app_insights_name            = coalesce(var.app_insights_name_override, lower("${local.base_name}-appi"))
+  ampls_name                   = coalesce(var.ampls_name_override, lower("${local.base_name}-ampls"))
 }

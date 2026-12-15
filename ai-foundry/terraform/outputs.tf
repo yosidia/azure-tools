@@ -38,9 +38,50 @@ output "application_insights_id" {
   value       = module.monitoring.app_insights_id
 }
 
+output "application_insights_name" {
+  description = "Private Application Insights component name."
+  value       = module.monitoring.app_insights_name
+}
+
+output "application_insights_connection_string" {
+  description = "Application Insights connection string for client-side tracing or hosted-agent configuration."
+  value       = module.monitoring.app_insights_connection_string
+  sensitive   = true
+}
+
 output "log_analytics_workspace_id" {
   description = "Log Analytics workspace resource ID."
   value       = module.monitoring.log_analytics_workspace_id
+}
+
+output "foundry_diagnostic_setting_id" {
+  description = "Foundry account diagnostic-setting resource ID, or null when disabled."
+  value       = module.monitoring.foundry_diagnostic_setting_id
+}
+
+output "default_project_app_insights_connection_id" {
+  description = "Default Foundry project's Application Insights connection resource ID, or null when disabled."
+  value       = module.foundry_project_default.app_insights_connection_id
+}
+
+output "default_project_app_insights_connection_name" {
+  description = "Default Foundry project's Application Insights connection name, or null when disabled."
+  value       = module.foundry_project_default.app_insights_connection_name
+}
+
+output "additional_project_ids" {
+  description = "Map of additional Foundry project names to project resource IDs."
+  value       = { for name, project in module.foundry_additional_projects : name => project.foundry_project_id }
+}
+
+output "additional_project_app_insights_connections" {
+  description = "Map of additional Foundry project names to Application Insights connection details."
+  value = {
+    for name, project in module.foundry_additional_projects : name => {
+      id   = project.app_insights_connection_id
+      name = project.app_insights_connection_name
+    }
+  }
 }
 
 output "ampls_id" {

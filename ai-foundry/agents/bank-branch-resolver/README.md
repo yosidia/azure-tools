@@ -46,6 +46,7 @@ Replace the placeholders before creating the agent:
 | `agent.json` -> `project_connection_id` | `<your-subscription-id>`, `<your-resource-group>`, `<your-foundry-account>`, `<your-project>`, `<search-connection-name>` | Resource ID of the project's Azure AI Search connection |
 | `agent.json` -> `index_name` | `<your-search-index>` | Index holding bank/branch reference records |
 | `.env.example` | `<your-foundry-account>`, `<your-project>` | Project endpoint (copy to `.env`, which is git-ignored) |
+| `.env.example` -> `APPLICATIONINSIGHTS_CONNECTION_STRING` | `<application-insights-connection-string>` | Optional for client-side OpenTelemetry hosted-agent tracing; server-side Foundry traces use the project connection |
 
 ## Prerequisites
 

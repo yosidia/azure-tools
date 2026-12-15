@@ -79,6 +79,111 @@ variable "ai_search_name_override" {
 }
 
 ############################################################
+# Monitoring resource-name overrides
+############################################################
+variable "log_analytics_workspace_name_override" {
+  description = "Explicit Log Analytics workspace name. When null, the name is derived from project_name/environment/location."
+  type        = string
+  default     = null
+}
+
+variable "app_insights_name_override" {
+  description = "Explicit Application Insights component name. When null, the name is derived from project_name/environment/location."
+  type        = string
+  default     = null
+}
+
+variable "ampls_name_override" {
+  description = "Explicit Azure Monitor Private Link Scope name. When null, the name is derived from project_name/environment/location."
+  type        = string
+  default     = null
+}
+
+############################################################
+# Monitoring options
+############################################################
+variable "enable_app_insights_connection" {
+  description = "Connect Application Insights to every project managed by this Terraform stack, beginning with the default project, for Foundry agent tracing."
+  type        = bool
+  default     = true
+}
+
+variable "enable_foundry_account_diagnostics" {
+  description = "Send Foundry account audit/resource/request logs and metrics to the Log Analytics workspace. This covers current and future model deployments under the account."
+  type        = bool
+  default     = true
+}
+
+variable "foundry_diagnostic_setting_name" {
+  description = "Explicit Foundry account diagnostic-setting name. Null derives a name from Application Insights."
+  type        = string
+  default     = null
+}
+
+variable "foundry_diagnostic_log_category_group" {
+  description = "Foundry account diagnostic log category group: allLogs or audit."
+  type        = string
+  default     = "allLogs"
+
+  validation {
+    condition     = contains(["allLogs", "audit"], var.foundry_diagnostic_log_category_group)
+    error_message = "foundry_diagnostic_log_category_group must be allLogs or audit."
+  }
+}
+
+variable "foundry_diagnostic_metric_categories" {
+  description = "Metric categories sent from the Foundry account to Log Analytics."
+  type        = list(string)
+  default     = ["AllMetrics"]
+}
+
+variable "log_analytics_workspace_sku" {
+  description = "SKU for the Log Analytics workspace used by resource logs and traces."
+  type        = string
+  default     = "PerGB2018"
+}
+
+variable "log_analytics_workspace_retention_in_days" {
+  description = "Retention in days for Log Analytics data and workspace-based Application Insights data."
+  type        = number
+  default     = 30
+}
+
+variable "app_insights_application_type" {
+  description = "Azure Application Insights application type."
+  type        = string
+  default     = "web"
+}
+
+variable "monitor_public_network_access_enabled" {
+  description = "Allow public ingestion/query for Log Analytics and Application Insights. Keep false when using the private AMPLS path."
+  type        = bool
+  default     = false
+}
+
+variable "ampls_ingestion_access_mode" {
+  description = "AMPLS ingestion access mode: PrivateOnly or Open."
+  type        = string
+  default     = "PrivateOnly"
+
+  validation {
+    condition     = contains(["Open", "PrivateOnly"], var.ampls_ingestion_access_mode)
+    error_message = "ampls_ingestion_access_mode must be Open or PrivateOnly."
+  }
+}
+
+variable "ampls_query_access_mode" {
+  description = "AMPLS query access mode: PrivateOnly or Open."
+  type        = string
+  default     = "PrivateOnly"
+
+  validation {
+    condition     = contains(["Open", "PrivateOnly"], var.ampls_query_access_mode)
+    error_message = "ampls_query_access_mode must be Open or PrivateOnly."
+  }
+}
+
+############################################################
 # Tagging / ownership
 ############################################################
 variable "application_name" {
@@ -219,6 +324,22 @@ variable "foundry_v2" {
   description = "Deploy the v2 AI Foundry account shape (project management + agent network injection)."
   type        = bool
   default     = true
+}
+
+variable "additional_foundry_projects" {
+  description = "Additional Foundry project names to create with the same private dependencies and App Insights tracing connection. Each project gets its own Storage/Cosmos/AI Search capability-host connections."
+  type        = list(string)
+  default     = []
+
+  validation {
+    condition     = length(distinct(var.additional_foundry_projects)) == length(var.additional_foundry_projects)
+    error_message = "additional_foundry_projects must not contain duplicate project names."
+  }
+
+  validation {
+    condition     = alltrue([for name in var.additional_foundry_projects : can(regex("^[a-zA-Z0-9][a-zA-Z0-9_-]{1,63}$", name))])
+    error_message = "Each additional project name must be 2-64 characters and contain only letters, digits, underscores, or hyphens."
+  }
 }
 
 ############################################################

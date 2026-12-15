@@ -27,46 +27,6 @@ resource "random_string" "suffix" {
 }
 
 ############################################################
-# Monitoring: private Application Insights + Log Analytics
-# behind a single Azure Monitor Private Link Scope (AMPLS)
-#
-# Declared early because Cosmos DB (diagnostic settings) and
-# the default Foundry project (App Insights connection) both
-# depend on it.
-############################################################
-module "monitoring" {
-  source = "./modules/monitoring"
-
-  resource_group_name = azurerm_resource_group.ai.name
-  location            = local.location
-
-  workspace_name    = local.log_analytics_workspace_name
-  app_insights_name = local.app_insights_name
-  ampls_name        = local.ampls_name
-
-  public_network_access_enabled = false
-  ampls_ingestion_access_mode   = "PrivateOnly"
-  ampls_query_access_mode       = "PrivateOnly"
-
-  private_endpoint_subnet_id = local.foundry_subnet_id
-  private_dns_zone_ids = [
-    local.private_dns_zone_id_monitor,
-    local.private_dns_zone_id_oms,
-    local.private_dns_zone_id_ods,
-    local.private_dns_zone_id_agentsvc,
-    local.private_dns_zone_id_storage_blob,
-  ]
-
-  tags = {
-    application       = local.application_name
-    application_owner = local.application_owner
-    environment       = local.environment_tag
-  }
-
-  depends_on = [azurerm_resource_group.ai]
-}
-
-############################################################
 # Storage account (private)
 ############################################################
 module "storage_account" {
@@ -120,6 +80,57 @@ module "ai_services" {
   private_dns_zone_id_aiservices        = local.private_dns_zone_id_aiservices
 
   depends_on = [azurerm_resource_group.ai]
+}
+
+############################################################
+# Private monitoring
+#
+# Application Insights is workspace-based and connected to the
+# Log Analytics workspace through AMPLS. The account diagnostic
+# setting covers the Foundry account and every current/future
+# model deployment under it.
+############################################################
+module "monitoring" {
+  source = "./modules/monitoring"
+
+  resource_group_name = azurerm_resource_group.ai.name
+  location            = local.location
+
+  workspace_name                = local.log_analytics_workspace_name
+  workspace_sku                 = var.log_analytics_workspace_sku
+  workspace_retention_in_days   = var.log_analytics_workspace_retention_in_days
+  app_insights_name             = local.app_insights_name
+  app_insights_application_type = var.app_insights_application_type
+  public_network_access_enabled = var.monitor_public_network_access_enabled
+  ampls_name                    = local.ampls_name
+  ampls_ingestion_access_mode   = var.ampls_ingestion_access_mode
+  ampls_query_access_mode       = var.ampls_query_access_mode
+
+  foundry_account_id                    = module.ai_services.foundry_id
+  enable_foundry_account_diagnostics    = var.enable_foundry_account_diagnostics
+  foundry_diagnostic_setting_name       = var.foundry_diagnostic_setting_name
+  foundry_diagnostic_log_category_group = var.foundry_diagnostic_log_category_group
+  foundry_diagnostic_metric_categories  = var.foundry_diagnostic_metric_categories
+
+  private_endpoint_subnet_id = local.foundry_subnet_id
+  private_dns_zone_ids = [
+    local.private_dns_zone_id_monitor,
+    local.private_dns_zone_id_oms,
+    local.private_dns_zone_id_ods,
+    local.private_dns_zone_id_agentsvc,
+    local.private_dns_zone_id_storage_blob,
+  ]
+
+  tags = {
+    application       = local.application_name
+    application_owner = local.application_owner
+    environment       = local.environment_tag
+  }
+
+  depends_on = [
+    azurerm_resource_group.ai,
+    module.ai_services,
+  ]
 }
 
 ############################################################
@@ -258,7 +269,48 @@ module "foundry_project_default" {
   cosmosdb_endpoint             = module.cosmosdb_ai.cosmosdb_endpoint
   enable_collection_level_roles = local.enable_collection_level_roles
 
-  enable_app_insights_connection = true
+  enable_app_insights_connection = var.enable_app_insights_connection
+  app_insights_id                = module.monitoring.app_insights_id
+  app_insights_connection_string = module.monitoring.app_insights_connection_string
+
+  depends_on = [
+    module.ai_services,
+    module.storage_account,
+    module.ai_search_service_ai,
+    module.cosmosdb_ai,
+    module.monitoring,
+  ]
+}
+
+############################################################
+# Additional Foundry projects
+#
+# Every project created through this root module is connected
+# to the same private Application Insights component. Prompt,
+# hosted, or workflow agents deployed inside one of these
+# projects will emit server-side Foundry traces automatically.
+############################################################
+module "foundry_additional_projects" {
+  for_each = toset(var.additional_foundry_projects)
+  source   = "./modules/foundryProject"
+
+  location                      = local.location
+  domain_ai                     = local.domain_ai
+  environment                   = local.environment
+  project_name                  = each.value
+  foundry_id                    = module.ai_services.foundry_id
+  resource_group_name           = azurerm_resource_group.ai.name
+  storage_account_id            = module.storage_account.storage_account_id
+  storage_account_name          = module.storage_account.storage_account_name
+  storage_primary_blob_endpoint = module.storage_account.primary_blob_endpoint
+  ai_search_id                  = module.ai_search_service_ai.search_service_id
+  ai_search_name                = module.ai_search_service_ai.search_service_name
+  cosmosdb_account_id           = module.cosmosdb_ai.cosmosdb_id
+  cosmosdb_account_name         = module.cosmosdb_ai.cosmosdb_name
+  cosmosdb_endpoint             = module.cosmosdb_ai.cosmosdb_endpoint
+  enable_collection_level_roles = local.enable_collection_level_roles
+
+  enable_app_insights_connection = var.enable_app_insights_connection
   app_insights_id                = module.monitoring.app_insights_id
   app_insights_connection_string = module.monitoring.app_insights_connection_string
 

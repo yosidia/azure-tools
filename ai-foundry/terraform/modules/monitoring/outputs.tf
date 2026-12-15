@@ -34,3 +34,8 @@ output "ampls_name" {
   description = "Azure Monitor Private Link Scope name."
   value       = azurerm_monitor_private_link_scope.ampls.name
 }
+
+output "foundry_diagnostic_setting_id" {
+  description = "Foundry account diagnostic-setting resource ID, or null when account diagnostics are disabled."
+  value       = length(azurerm_monitor_diagnostic_setting.foundry_account) > 0 ? azurerm_monitor_diagnostic_setting.foundry_account[0].id : null
+}

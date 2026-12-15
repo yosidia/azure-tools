@@ -163,6 +163,11 @@ resource "azapi_resource" "conn_appinsights" {
 
   lifecycle {
     create_before_destroy = true
+
+    precondition {
+      condition     = var.app_insights_id != null && var.app_insights_connection_string != null
+      error_message = "app_insights_id and app_insights_connection_string are required when enable_app_insights_connection is true."
+    }
   }
 
   depends_on = [
@@ -359,4 +364,3 @@ resource "azurerm_role_assignment" "storage_blob_data_owner_ai_foundry_project" 
   )
   EOT
 }
-

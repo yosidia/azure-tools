@@ -102,6 +102,42 @@ model_deployments = {
 Deployment IDs are exposed via the `model_deployment_ids` output (a map keyed
 by deployment name).
 
+## Monitoring and tracing
+
+The [`modules/monitoring`](modules/monitoring/) module provisions private
+workspace-based Application Insights, Log Analytics, and AMPLS. It also enables
+an account-level Foundry diagnostic setting by default, so resource logs and
+metrics cover the account and every current/future model deployment under it.
+
+The default Foundry project (and projects listed in
+`additional_foundry_projects`) receive an App Insights project connection.
+Foundry server-side tracing then covers agents deployed into those projects
+without a separate tracing connection per agent:
+
+```hcl
+enable_app_insights_connection       = true
+enable_foundry_account_diagnostics   = true
+additional_foundry_projects          = ["analytics-project", "agent-project"]
+```
+
+The root outputs `application_insights_id`, `application_insights_name`,
+`application_insights_connection_string`, `log_analytics_workspace_id`,
+`foundry_diagnostic_setting_id`, and the default/additional project connection
+IDs. The connection string output is sensitive and can be supplied to hosted
+agent client-side OpenTelemetry with `APPLICATIONINSIGHTS_CONNECTION_STRING`.
+
+For a project created outside Terraform after the stack is deployed, use the
+day-2 script:
+
+```powershell
+../scripts/Set-FoundryProjectAppInsights.ps1 `
+  -SubscriptionId "<subscription-id>" `
+  -ResourceGroup "<foundry-resource-group>" `
+  -AccountName "<foundry-account>" `
+  -ProjectName "<project-name>" `
+  -AppInsightsResourceId "<app-insights-resource-id>"
+```
+
 ## Guardrails
 
 With `enable_model_guardrails = true` (the default), the

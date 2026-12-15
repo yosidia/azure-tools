@@ -25,6 +25,9 @@ foundry_project_name           = "myproject"
 storage_account_name_override  = "myaifoundrystorage"
 cosmosdb_account_name_override = "cosmosdbmyai"
 ai_search_name_override        = "ais-myai"
+log_analytics_workspace_name_override = "myaifoundry-law"
+app_insights_name_override            = "myaifoundry-appi"
+ampls_name_override                   = "myaifoundry-ampls"
 
 # Tagging / ownership
 application_name  = "ai-foundry-landing-zone"
@@ -58,6 +61,23 @@ enable_storage_table_endpoint       = false
 foundry_network_acls_default_action = "Deny" # use "Allow" only while iterating; lock to "Deny" for production
 enable_collection_level_roles       = false
 foundry_v2                          = true
+
+# Monitoring
+# Account diagnostics apply to current and future model deployments under
+# the Foundry account. The default project and all names listed below receive
+# an App Insights connection so prompt, hosted, and workflow agents can trace.
+enable_app_insights_connection          = true
+enable_foundry_account_diagnostics      = true
+log_analytics_workspace_sku             = "PerGB2018"
+log_analytics_workspace_retention_in_days = 30
+app_insights_application_type           = "web"
+monitor_public_network_access_enabled   = false
+ampls_ingestion_access_mode             = "PrivateOnly"
+ampls_query_access_mode                 = "PrivateOnly"
+foundry_diagnostic_log_category_group   = "allLogs"
+foundry_diagnostic_metric_categories    = ["AllMetrics"]
+# foundry_diagnostic_setting_name        = "foundry-to-law"
+# additional_foundry_projects            = ["analytics-project", "agent-project"]
 
 # Foundry guardrails: a named guardrail (account-level RAI policy) assigned
 # to the Content Understanding completion models and to every entry in
@@ -108,9 +128,9 @@ agent_subnet_nsg_name                = "<your-vnet>-agent-subnet-nsg"
 agent_subnet_nsg_resource_group_name = "<hub-network-rg>"
 pe_subnet_nsg_name                   = "<your-vnet>-pe-subnet-nsg"
 pe_subnet_nsg_resource_group_name    = "<hub-network-rg>"
-agent_subnet_address_prefix          = "10.0.2.0/24"
-pe_subnet_address_prefix             = "10.0.1.0/24"
-dns_resolver_ip                      = "10.0.0.4"
+agent_subnet_address_prefix          = "<agent-subnet-cidr>"
+pe_subnet_address_prefix             = "<private-endpoint-subnet-cidr>"
+dns_resolver_ip                      = "<dns-resolver-ip>"
 
 # Additional model deployments (optional; leave as {} for none).
 # Uncomment and edit to deploy one or more named model deployments beyond

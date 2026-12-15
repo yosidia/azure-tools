@@ -86,6 +86,34 @@ resource "azurerm_monitor_private_link_scoped_service" "appi" {
 }
 
 ############################################################
+# Foundry account diagnostics
+#
+# Account-level resource diagnostics cover the Foundry account
+# and all current/future model deployments under it. Model
+# deployments are discovered through Azure Monitor dimensions
+# such as ModelName/ModelVersion; deploy-time resources do not
+# need a separate diagnostic-setting connection.
+############################################################
+resource "azurerm_monitor_diagnostic_setting" "foundry_account" {
+  count = var.enable_foundry_account_diagnostics && var.foundry_account_id != null ? 1 : 0
+
+  name                       = coalesce(var.foundry_diagnostic_setting_name, "${var.app_insights_name}-foundry")
+  target_resource_id         = var.foundry_account_id
+  log_analytics_workspace_id = azurerm_log_analytics_workspace.law.id
+
+  enabled_log {
+    category_group = var.foundry_diagnostic_log_category_group
+  }
+
+  dynamic "enabled_metric" {
+    for_each = var.foundry_diagnostic_metric_categories
+    content {
+      category = enabled_metric.value
+    }
+  }
+}
+
+############################################################
 # Single private endpoint for the whole AMPLS.
 #
 # A single "azuremonitor" private endpoint front-ends every

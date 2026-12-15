@@ -91,3 +91,38 @@ variable "tags" {
   type        = map(string)
   default     = {}
 }
+
+variable "foundry_account_id" {
+  description = "AI Foundry account resource ID to monitor with account-level diagnostic settings. Null disables the Foundry diagnostic setting."
+  type        = string
+  default     = null
+}
+
+variable "enable_foundry_account_diagnostics" {
+  description = "Create a diagnostic setting on the Foundry account. Account-level logs and metrics apply to future model deployments on the account."
+  type        = bool
+  default     = true
+}
+
+variable "foundry_diagnostic_setting_name" {
+  description = "Name of the Foundry account diagnostic setting. Null uses the monitoring/App Insights name."
+  type        = string
+  default     = null
+}
+
+variable "foundry_diagnostic_log_category_group" {
+  description = "Diagnostic log category group for the Foundry account: allLogs or audit."
+  type        = string
+  default     = "allLogs"
+
+  validation {
+    condition     = contains(["allLogs", "audit"], var.foundry_diagnostic_log_category_group)
+    error_message = "foundry_diagnostic_log_category_group must be allLogs or audit."
+  }
+}
+
+variable "foundry_diagnostic_metric_categories" {
+  description = "Metric categories sent from the Foundry account to Log Analytics."
+  type        = list(string)
+  default     = ["AllMetrics"]
+}
