@@ -12,7 +12,7 @@ plug in your own environment values, and adapt to your landing zone.
 
 | Area | Description |
 |---|---|
-| [`ai-foundry/`](ai-foundry/) | Azure AI Foundry (Azure AI Studio) private/secure landing zone: Terraform modules (including Foundry guardrails), operational PowerShell scripts, and KQL monitoring queries. |
+| [`ai-foundry/`](ai-foundry/) | Private Microsoft Foundry Terraform examples: [Microsoft-managed networking and agent storage](ai-foundry/terraform-managed/) or [customer-managed networking and agent storage](ai-foundry/terraform/). Includes operational PowerShell scripts and KQL monitoring queries. |
 
 More solution areas will be added over time — see each directory's own
 README for details on what's inside and how to use it.

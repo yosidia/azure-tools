@@ -1,19 +1,18 @@
-# Azure AI Foundry — Private Landing Zone
+# Azure AI Foundry — Private Landing Zones
 
-A private, network-isolated Azure AI Foundry (Azure AI Studio) deployment
-pattern: Terraform modules for the infrastructure, plus PowerShell scripts
-and KQL queries for the operational tasks that come up once agents are
-running in production.
-
-This solution area is organized into three parts:
+Choose **one Terraform root** for a new Foundry account. Both use private
+endpoints for clients and disable public access. They differ in who manages
+agent networking and data. Use separate state for each deployment; you can't
+switch an existing account from injected to managed networking in place.
 
 | Directory | What it is |
 |---|---|
+| [`terraform-managed/`](terraform-managed/) | **Microsoft-managed:** approved-only agent outbound traffic and platform-managed agent data. Bring only the client private endpoint subnet and DNS zones. No delegated agent subnet, Cosmos DB, Storage account or AI Search service to provision. |
 | [`terraform/`](terraform/) | Landing-zone Terraform: resource group, private AI Foundry account + project, private AI Search, private Cosmos DB, private Storage, monitoring, Foundry guardrails (content-safety controls assigned to model deployments), and optional Content Understanding setup — all behind private endpoints, with AAD-only auth and RBAC wired automatically. |
 | [`scripts/`](scripts/) | PowerShell (and one POSIX `sh`) operational scripts for tasks Terraform doesn't (and shouldn't) manage: RBAC troubleshooting, capability-host lifecycle, connection wiring, index cleanup, guardrail export/import, and Content Understanding defaults/Studio projects. |
 | [`kql/`](kql/) | KQL queries for Azure Monitor / Log Analytics / Application Insights: diagnosing file-search failures and alerting on agent token usage, quality, and failure rate. |
 
-## Why "private"?
+## Operating the customer-managed landing zone
 
 The pattern here assumes AI Foundry is deployed with `publicNetworkAccess`
 disabled everywhere (Foundry account, AI Search, Cosmos DB, Storage,
@@ -49,9 +48,9 @@ need extra plumbing:
 
 ## Getting started
 
-1. Start with [`terraform/README.md`](terraform/README.md) to stand up the
-   landing zone (resource group, Foundry account/project, private AI Search,
-   Cosmos DB, Storage, and monitoring).
+1. Start with the [managed example](terraform-managed/README.md) for a
+   minimal private deployment, or use the [customer-managed landing zone](terraform/README.md)
+   for your own agent stores and monitoring. The steps below target the latter.
 2. Use [`scripts/README.md`](scripts/README.md) for day-2 operational tasks
    once the infrastructure exists.
 3. Use [`kql/README.md`](kql/README.md) to set up alerting and diagnose

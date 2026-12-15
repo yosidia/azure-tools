@@ -1,0 +1,17 @@
+location             = "eastus2"
+resource_group_name  = "rg-foundry-managed"
+foundry_account_name = "<globally-unique-account-name>"
+foundry_project_name = "agent-project"
+
+# Existing network for client ingress only. Replace the placeholders with your IDs.
+foundry_subnet_id                     = "/subscriptions/<subscription-id>/resourceGroups/<network-rg>/providers/Microsoft.Network/virtualNetworks/<vnet>/subnets/<private-endpoint-subnet>"
+private_dns_zone_id_cognitiveservices = "/subscriptions/<subscription-id>/resourceGroups/<dns-rg>/providers/Microsoft.Network/privateDnsZones/privatelink.cognitiveservices.azure.com"
+private_dns_zone_id_openai            = "/subscriptions/<subscription-id>/resourceGroups/<dns-rg>/providers/Microsoft.Network/privateDnsZones/privatelink.openai.azure.com"
+private_dns_zone_id_aiservices        = "/subscriptions/<subscription-id>/resourceGroups/<dns-rg>/providers/Microsoft.Network/privateDnsZones/privatelink.services.ai.azure.com"
+
+# Optional: choose a model and version available in your region and quota.
+# model_deployment = {
+#   name          = "chat"
+#   model_name    = "<model-name>"
+#   model_version = "<model-version>"
+# }
