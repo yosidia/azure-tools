@@ -5,13 +5,12 @@ pattern: Terraform modules for the infrastructure, plus PowerShell scripts
 and KQL queries for the operational tasks that come up once agents are
 running in production.
 
-This solution area is organized into four parts:
+This solution area is organized into three parts:
 
 | Directory | What it is |
 |---|---|
 | [`terraform/`](terraform/) | Landing-zone Terraform: resource group, private AI Foundry account + project, private AI Search, private Cosmos DB, private Storage, monitoring, Foundry guardrails (content-safety controls assigned to model deployments), and optional Content Understanding setup — all behind private endpoints, with AAD-only auth and RBAC wired automatically. |
 | [`scripts/`](scripts/) | PowerShell (and one POSIX `sh`) operational scripts for tasks Terraform doesn't (and shouldn't) manage: RBAC troubleshooting, capability-host lifecycle, connection wiring, index cleanup, guardrail export/import, and Content Understanding defaults/Studio projects. |
-| [`agents/`](agents/) | Sample Foundry agent definitions that run on the landing zone. Currently a declarative prompt agent that resolves free-text bank/branch references to codes via an AI Search index. |
 | [`kql/`](kql/) | KQL queries for Azure Monitor / Log Analytics / Application Insights: diagnosing file-search failures and alerting on agent token usage, quality, and failure rate. |
 
 ## Why "private"?
@@ -55,7 +54,5 @@ need extra plumbing:
    Cosmos DB, Storage, and monitoring).
 2. Use [`scripts/README.md`](scripts/README.md) for day-2 operational tasks
    once the infrastructure exists.
-3. Use [`agents/bank-branch-resolver/README.md`](agents/bank-branch-resolver/README.md)
-   as a worked example of a prompt agent grounded on the private AI Search.
-4. Use [`kql/README.md`](kql/README.md) to set up alerting and diagnose
+3. Use [`kql/README.md`](kql/README.md) to set up alerting and diagnose
    issues in Azure Monitor.
